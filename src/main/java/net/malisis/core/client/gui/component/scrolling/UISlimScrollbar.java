@@ -28,7 +28,8 @@ public final class UISlimScrollbar extends UIScrollBar
 		scrollSize = isHorizontal() ? Size.of(15, 2) : Size.of(2, 15);
 
 		setBackground(GuiShape.builder(this).color(this::getBackgroundColor).build());
-		setForeground(GuiShape.builder(this).position(scrollPosition).size(scrollSize).color(this::scrollColor).build());
+		//the handle sits a step above its track, so it still shows if depth testing is on
+		setForeground(GuiShape.builder(this).position(scrollPosition).size(scrollSize).color(this::scrollColor).zIndex(() -> getZIndex() + 1).build());
 
 	}
 

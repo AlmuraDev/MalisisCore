@@ -931,8 +931,10 @@ public abstract class UIComponent implements IContent, IGuiRenderer, IKeyListene
 		gr = foregroundRenderer.get();
 		if (gr != null)
 		{
+			//control components (scrollbars) sit outside their parent's clipped content and aren't clipped, as in 6.5.x; only clipped
+			//components can be skipped when fully clipped, otherwise a scrollbar's handle (its foreground) never shows
 			ClipArea area = IClipable.intersected(this);
-			if (!area.fullClip())
+			if (this instanceof IControlComponent || !area.fullClip())
 			{
 				if (!(this instanceof IControlComponent))
 					renderer.startClipping(area);

@@ -65,7 +65,7 @@ public class UIButton extends UIComponent implements IContentHolder
 	/** The {@link FontOptions} used for the {@link UIButton} text content, picking one of the above. */
 	protected FontOptions fontOptions = buildFontOptions();
 
-	protected IPosition offsetPosition = Position.of(() -> isPressed() ? 1 : 0, () -> isPressed() ? 1 : 0);
+	protected IPosition offsetPosition = Position.of(() -> isPressed() ? 1 : 0, () -> (isPressed() ? 1 : 0) + textCenteringOffset());
 	protected IPosition contentPosition = null;
 
 	/** Content used for this {@link UIButton}. */
@@ -82,7 +82,8 @@ public class UIButton extends UIComponent implements IContentHolder
 	public UIButton()
 	{
 		setAutoSize();
-		setBackground(GuiShape.builder(this).border(5).icon((Supplier<GuiIcon>) () -> {
+		//the texture's dark bottom edge is drawn at 2 high rather than 5 (60% thinner), so it reads as a shadow line, not a band
+		setBackground(GuiShape.builder(this).border(5).bottomBorder(2).icon((Supplier<GuiIcon>) () -> {
 			if (isDisabled())
 				return GuiIcon.BUTTON_DISABLED;
 			if (isHovered())
@@ -125,6 +126,26 @@ public class UIButton extends UIComponent implements IContentHolder
 		this.content = content;
 		content.setParent(this);
 		content.setPosition(Position.middleCenter(content).plus(offsetPosition));
+	}
+
+	/**
+	 * Vertically, single line text is centred on its letters rather than its whole line: a line is 9 high (times the font scale) but the
+	 * bottom row is only for descenders, so centring the line left the text looking high, most visibly with scaled text. As Minecraft's own
+	 * buttons do, the text is centred as if it were 8 high.
+	 *
+	 * @return how far to move the text down from where middleCenter puts it
+	 */
+	private int textCenteringOffset()
+	{
+		if (!(content instanceof GuiText))
+			return 0;
+		float scale = fontOptions.getFontScale();
+		int height = size().height();
+		int lineHeight = content.size().height();
+		if (lineHeight > Math.ceil(9 * scale))
+			return 0; //more than one line
+		//centred on the letters, less where middleCenter puts the line (rounding up, buttons have no padding)
+		return Math.round((height - 8 * scale) / 2) - (int) Math.ceil((height - lineHeight) / 2F);
 	}
 
 	public void setText(String text)
@@ -247,11 +268,16 @@ public class UIButton extends UIComponent implements IContentHolder
 	private FontOptions buildFontOptions()
 	{
 		//disabled first: a disabled button can still be hovered
+		//the hovered and disabled options only change the look, so they keep the text's size: otherwise a disabled button's text grew back
+		//to full size (the disabled options' default scale), past the edges of a button sized for smaller text
+		float scale = regularFontOptions.getFontScale();
 		return regularFontOptions	.toBuilder()
 									.when(this::isDisabled)
 									.from(disabledFontOptions)
+									.scale(scale)
 									.when(this::isHovered)
 									.from(hoveredFontOptions)
+									.scale(scale)
 									.build();
 	}
 

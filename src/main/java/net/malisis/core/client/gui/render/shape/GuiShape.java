@@ -66,8 +66,10 @@ public class GuiShape implements IGuiRenderer, IPositioned, ISized, IChild<UICom
 	private final ToIntBiFunction<FacePosition, VertexPosition> alpha;
 	private final Supplier<GuiIcon> icon;
 	private final int border;
+	/** Height of the bottom border on screen; the texture's bottom border is still {@link #border} pixels, so a smaller value squashes it */
+	private final int bottomBorder;
 
-	private GuiShape(UIComponent parent, Function<GuiShape, IPosition> position, IntSupplier zIndex, Function<GuiShape, ISize> size, ToIntBiFunction<FacePosition, VertexPosition> color, ToIntBiFunction<FacePosition, VertexPosition> alpha, Supplier<GuiIcon> icon, int border, boolean fixed)
+	private GuiShape(UIComponent parent, Function<GuiShape, IPosition> position, IntSupplier zIndex, Function<GuiShape, ISize> size, ToIntBiFunction<FacePosition, VertexPosition> color, ToIntBiFunction<FacePosition, VertexPosition> alpha, Supplier<GuiIcon> icon, int border, int bottomBorder, boolean fixed)
 	{
 		this.parent = parent;
 		this.position = position.apply(this);
@@ -78,6 +80,7 @@ public class GuiShape implements IGuiRenderer, IPositioned, ISized, IChild<UICom
 		this.alpha = alpha;
 		this.icon = icon;
 		this.border = border;
+		this.bottomBorder = bottomBorder < 0 ? border : bottomBorder;
 	}
 
 	@Override
@@ -174,7 +177,15 @@ public class GuiShape implements IGuiRenderer, IPositioned, ISized, IChild<UICom
 			int height = size.height() - 2 * border;
 
 			x = fp.x(width, border) + vp.x(fp.width(width, border));
-			y = fp.y(height, border) + vp.y(fp.height(height, border));
+			if (bottomBorder == border)
+				y = fp.y(height, border) + vp.y(fp.height(height, border));
+			else
+			{
+				//top row, middle, bottom row (the bottom row only bottomBorder high on screen)
+				int top = fp.y() == 0 ? 0 : fp.y() == 1 ? border : size.height() - bottomBorder;
+				int bottom = fp.y() == 0 ? border : fp.y() == 1 ? size.height() - bottomBorder : size.height();
+				y = vp.y() == 0 ? top : bottom;
+			}
 
 			u = border > 0 ? interpolatedU(fp, vp, icon) : icon.interpolatedU(x);
 			v = border > 0 ? interpolatedV(fp, vp, icon) : icon.interpolatedV(y);
@@ -245,6 +256,7 @@ public class GuiShape implements IGuiRenderer, IPositioned, ISized, IChild<UICom
 		private int borderColor;
 		private int borderAlpha;
 		private int borderSize;
+		private int bottomBorderSize = -1;
 
 		private Builder forComponent(UIComponent component)
 		{
@@ -325,6 +337,18 @@ public class GuiShape implements IGuiRenderer, IPositioned, ISized, IChild<UICom
 			return this;
 		}
 
+		/**
+		 * Draws the bottom border this high on screen, squashing the texture's bottom border into it.
+		 *
+		 * @param size the height on screen
+		 * @return this builder
+		 */
+		public Builder bottomBorder(int size)
+		{
+			bottomBorderSize = size;
+			return this;
+		}
+
 		public Builder border(int size)
 		{
 			borderSize = size;
@@ -379,7 +403,7 @@ public class GuiShape implements IGuiRenderer, IPositioned, ISized, IChild<UICom
 
 		public GuiShape build()
 		{
-			return new GuiShape(component, position, zIndex, size, color, alpha, icon, borderSize, fixed);
+			return new GuiShape(component, position, zIndex, size, color, alpha, icon, borderSize, bottomBorderSize, fixed);
 		}
 	}
 }

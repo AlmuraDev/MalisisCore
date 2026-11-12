@@ -34,6 +34,7 @@ import net.malisis.core.client.gui.render.IGuiRenderer;
 import net.malisis.core.client.gui.render.shape.GuiShape;
 import net.malisis.core.renderer.icon.Icon;
 import net.minecraft.item.ItemStack;
+import net.minecraft.client.renderer.GlStateManager;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -52,9 +53,17 @@ public class UIImage extends UIComponent
 
 	private final IGuiRenderer ICON_RENDER = GuiShape.builder(this).icon(this::getIcon).build();
 	private final IGuiRenderer IS_RENDER = (r) -> {
-		GL11.glDisable(GL11.GL_DEPTH_TEST);
+		//put depth testing back as it was (through GlStateManager, so its cache stays right), rather than always turning it on: left on, it
+		//hid what came after the item, such as a list's scrollbar handle
+		boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+		//enable first, so the disable gets through even if the cache already thought depth was off
+		GlStateManager.enableDepth();
+		GlStateManager.disableDepth();
 		r.drawItemStack(itemStack);
-		GL11.glEnable(GL11.GL_DEPTH_TEST);
+		if (depth)
+			GlStateManager.enableDepth();
+		else
+			GlStateManager.disableDepth();
 	};
 
 	/**
