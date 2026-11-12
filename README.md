@@ -10,7 +10,7 @@ This is AlmuraDev's MalisisCore for Minecraft 1.12.2, based on [Ordinastie's Mal
 ## Versions
 | Branch  | Version | Status |
 |:-------:|:-------:|:-------|
-| `6.6.x` | 6.6.1 | Default branch. Ordinastie's reworked GUI system (from his unreleased `1.12` branch) with every 6.5.x change carried over, and a compatibility layer for code written for 6.5.x. Being tested in Almura, MalisisDoors and SGCraft. |
+| `6.6.x` | 6.6.2 | Default branch. Ordinastie's reworked GUI system (from his unreleased `1.12` branch) with every 6.5.x change carried over, and a compatibility layer for code written for 6.5.x. Being tested in Almura, MalisisDoors and SGCraft. |
 | `6.5.x` | 6.5.x | The previous GUI system. What released builds of the mods above use until they move to 6.6. |
 
 ## Features
@@ -51,8 +51,8 @@ Run `gradlew build install`. The JARs are in `./build/libs`:
 
 | JAR | Use |
 |:----|:----|
-| `malisiscore-1.12.2-6.6.1.jar` | Obfuscated, for a normal Forge install (the mods folder of a client or server). Includes Mixin. |
-| `malisiscore-1.12.2-6.6.1-dev.jar` | Deobfuscated, for development environments |
+| `malisiscore-1.12.2-6.6.2.jar` | Obfuscated, for a normal Forge install (the mods folder of a client or server). Includes Mixin. |
+| `malisiscore-1.12.2-6.6.2-dev.jar` | Deobfuscated, for development environments |
 | `-sources` / `-javadoc` | Sources and Javadoc |
 
 `install` also puts these in your local Maven repository (`~/.m2`), where the projects using MalisisCore pick them up.
@@ -66,11 +66,11 @@ repositories {
 }
 
 dependencies {
-    deobfProvided 'com.almuradev:malisiscore:1.12.2-6.6.1'
+    deobfProvided 'com.almuradev:malisiscore:1.12.2-6.6.2'
 }
 ```
 
-MalisisCore is a coremod that also contains a mod. In your mod's `@Mod` annotation, require it. Mods ported while 6.6.0 was being tested use its snapshot as the lower bound, which 6.6.1 also meets:
+MalisisCore is a coremod that also contains a mod. In your mod's `@Mod` annotation, require it. Mods ported while 6.6.0 was being tested use its snapshot as the lower bound, which 6.6.2 also meets:
 
 ```
 dependencies = "required-after:malisiscore@[1.12.2-6.6.0-SNAPSHOT,)"
@@ -101,7 +101,7 @@ Layout differences to check in game:
 
 ## FAQ
 __I installed a new MalisisCore build, but my mod's dev client still runs the old one__
->ForgeGradle keeps the deobfuscated copy of a dependency under `~/.gradle/caches/minecraft/deobfedDeps`, and a rebuilt version keeps the same name. Delete `deobfedDeps/deobf/com/almuradev/malisiscore/1.12.2-6.6.1`, then run a build of your mod (and reload Gradle in your IDE) to make a new one.
+>ForgeGradle keeps the deobfuscated copy of a dependency under `~/.gradle/caches/minecraft/deobfedDeps`, and a rebuilt version keeps the same name. Delete `deobfedDeps/deobf/com/almuradev/malisiscore/1.12.2-6.6.2`, then run a build of your mod (and reload Gradle in your IDE) to make a new one.
 
 __Why do I get `Zip file rt.jar failed to read properly` in IntelliJ?__
 >This is the result of Forge attempting to classload the Java runtime JAR. It doesn't cause any harm to your development and can be ignored.

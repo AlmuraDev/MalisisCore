@@ -6,6 +6,7 @@ import net.malisis.core.client.gui.component.UIComponent;
 import net.malisis.core.client.gui.component.control.IScrollable;
 import net.malisis.core.client.gui.element.size.Size;
 import net.malisis.core.client.gui.event.component.StateChangeEvent.HoveredStateChange;
+import net.malisis.core.client.gui.render.IGuiRenderer;
 import net.malisis.core.client.gui.render.shape.GuiShape;
 
 /**
@@ -27,9 +28,11 @@ public final class UISlimScrollbar extends UIScrollBar
 
 		scrollSize = isHorizontal() ? Size.of(15, 2) : Size.of(2, 15);
 
-		setBackground(GuiShape.builder(this).color(this::getBackgroundColor).build());
-		//the handle sits a step above its track, so it still shows if depth testing is on
-		setForeground(GuiShape.builder(this).position(scrollPosition).size(scrollSize).color(this::scrollColor).zIndex(() -> getZIndex() + 1).build());
+		//the track and its handle are drawn together, the handle a step above the track: drawn on its own, after the track, the handle didn't
+		//show in lists whose rows hold item stacks
+		IGuiRenderer track = GuiShape.builder(this).color(this::getBackgroundColor).build();
+		IGuiRenderer handle = GuiShape.builder(this).position(scrollPosition).size(scrollSize).color(this::scrollColor).zIndex(() -> getZIndex() + 1).build();
+		setBackground(track.and(handle));
 
 	}
 
