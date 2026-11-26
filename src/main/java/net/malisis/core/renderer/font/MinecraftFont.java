@@ -124,12 +124,9 @@ public class MinecraftFont extends MalisisFont
 				unicodePages[i] = new ResourceLocation(String.format("textures/font/unicode_page_%02x.png", i));
 			rl = unicodePages[i];
 		}
-		if (rl != lastFontTexture)
-		{
-			renderer.next();
-			Minecraft.getMinecraft().getTextureManager().bindTexture(rl);
-			lastFontTexture = rl;
-		}
+		//the renderer draws what was batched and binds only if the page changes
+		renderer.bindTexture(rl);
+		lastFontTexture = rl;
 	}
 
 	@Override

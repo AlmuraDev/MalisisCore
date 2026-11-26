@@ -24,6 +24,8 @@
 
 package net.malisis.core.client.gui.render;
 
+import java.util.Objects;
+
 import org.apache.logging.log4j.util.Strings;
 import org.lwjgl.opengl.GL11;
 
@@ -48,6 +50,7 @@ import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.renderer.vertex.VertexFormat;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextFormatting;
 
@@ -72,8 +75,10 @@ public class GuiRenderer
 	private boolean ignoreScale = false;
 	/** Default {@link GuiTexture} to use for current {@link MalisisGui}. */
 	private GuiTexture defaultGuiTexture;
-	/** Currently used {@link GuiTexture}. */
+	/** Currently used {@link GuiTexture}, null while a texture bound by location (such as a font's) is in use. */
 	private GuiTexture currentTexture;
+	/** Location of the texture currently bound, whether by {@link GuiTexture} or by location. */
+	private ResourceLocation currentLocation;
 
 	/** Progression of current tick. */
 	private float partialTick = 0;
@@ -170,6 +175,7 @@ public class GuiRenderer
 		this.partialTick = partialTick;
 
 		currentTexture = null;
+		currentLocation = null;
 		bindDefaultTexture();
 
 		GlStateManager.pushMatrix();
@@ -284,11 +290,24 @@ public class GuiRenderer
 		if (texture == currentTexture)
 			return;
 
-		next();
-		Minecraft.getMinecraft().getTextureManager().bindTexture(texture.getResourceLocation());
-		//System.out.println(currentComponent + " // Bound " + texture.getResourceLocation());
-
+		bindTexture(texture.getResourceLocation());
 		currentTexture = texture;
+	}
+
+	/**
+	 * Bind a texture by its location (fonts use this), drawing what was batched first if the texture changes.
+	 *
+	 * @param location the texture location
+	 */
+	public void bindTexture(ResourceLocation location)
+	{
+		currentTexture = null;
+		if (Objects.equals(location, currentLocation))
+			return;
+
+		next();
+		Minecraft.getMinecraft().getTextureManager().bindTexture(location);
+		currentLocation = location;
 	}
 
 	/**
@@ -301,7 +320,8 @@ public class GuiRenderer
 
 	public void forceRebind()
 	{
-		Minecraft.getMinecraft().getTextureManager().bindTexture(currentTexture.getResourceLocation());
+		if (currentLocation != null)
+			Minecraft.getMinecraft().getTextureManager().bindTexture(currentLocation);
 	}
 
 	/**
@@ -484,6 +504,7 @@ public class GuiRenderer
 
 		itemRenderer.zLevel = z;
 		currentTexture = null;
+		currentLocation = null;
 		bindDefaultTexture();
 		startDrawing();
 	}

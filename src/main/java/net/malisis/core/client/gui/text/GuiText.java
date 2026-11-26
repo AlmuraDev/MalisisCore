@@ -517,8 +517,8 @@ public class GuiText implements IGuiRenderer, IContent, IChild<UIComponent>
 		if (StringUtils.isEmpty(cache))
 			return;
 
+		//the font binds its texture through the renderer, so the next shape rebinds its own only when needed
 		fontOptions.getFont().render(renderer, this, x, y, z, fontOptions, area);
-		renderer.forceRebind();
 	}
 
 	/**

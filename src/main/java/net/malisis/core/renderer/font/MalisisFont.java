@@ -87,6 +87,8 @@ public class MalisisFont
 	/** Whether the currently drawn text is the shadow part **/
 	protected boolean drawingShadow = false;
 	protected float zIndex = 0f;
+	/** Position of the currently drawn text, added to every vertex so texts can share a batch **/
+	protected float originX, originY;
 
 	private boolean loaded = false;
 
@@ -180,25 +182,24 @@ public class MalisisFont
 	//#region Prepare/Clean
 	protected void prepare(GuiRenderer renderer, float x, float y, float z, FontOptions options)
 	{
-		renderer.next(GL11.GL_QUADS);
+		if (!renderer.isDrawing())
+			renderer.startDrawing(GL11.GL_QUADS);
+		//only draws what was batched before if the texture changes
+		renderer.bindTexture(textureRl);
 
-		Minecraft.getMinecraft().getTextureManager().bindTexture(textureRl);
-		GL11.glPushMatrix();
-		GL11.glTranslatef(x, y, 0);
-
+		originX = x;
+		originY = y;
 		zIndex = z;
 	}
 
 	protected void clean(GuiRenderer renderer, boolean isDrawing)
 	{
-		if (isDrawing)
-			renderer.next();
-		else
+		//the text stays in the batch, unless nothing was being drawn before it
+		if (!isDrawing)
 			renderer.draw();
-		if (renderer instanceof GuiRenderer)
-			Minecraft.getMinecraft().getTextureManager().bindTexture(renderer.getDefaultTexture().getResourceLocation());
-		GL11.glPopMatrix();
 
+		originX = 0;
+		originY = 0;
 		zIndex = 0;
 	}
 
@@ -312,6 +313,8 @@ public class MalisisFont
 		if (Character.isWhitespace(cd.getChar()))
 			return;
 
+		offsetX += originX;
+		offsetY += originY;
 		BufferBuilder buffer = Tessellator.getInstance().getBuffer();
 		float factor = options.getFontScale() / fontGeneratorOptions.fontSize * 9;
 		float w = cd.getFullWidth(fontGeneratorOptions) * factor;
@@ -344,6 +347,8 @@ public class MalisisFont
 		if (cd.getChar() == '\r' || cd.getChar() == '\n')
 			return;
 
+		offsetX += originX;
+		offsetY += originY;
 		BufferBuilder buffer = Tessellator.getInstance().getBuffer();
 		float factor = options.getFontScale() / fontGeneratorOptions.fontSize * 9;
 		float w = cd.getFullWidth(fontGeneratorOptions) * factor + options.getFontScale();
